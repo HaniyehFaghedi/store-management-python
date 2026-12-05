@@ -13,9 +13,10 @@ def get_connection():
 
 
 def add(name):
-    item=Category(name)
     con = None
     try:
+        item = Category(name)
+
         con = get_connection()
         cursor = con.cursor()
 
@@ -26,6 +27,9 @@ def add(name):
 
         con.commit()
         print("success")
+
+    except ValueError as e:
+        print("Input error:", e)
 
     except sqlite3.IntegrityError as e:
         if con:
@@ -40,8 +44,6 @@ def add(name):
     finally:
         if con:
             con.close()
-
-
 def show():
     con = None
     try:

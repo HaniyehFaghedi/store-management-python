@@ -15,8 +15,8 @@ def create_tables():
         CREATE TABLE IF NOT EXISTS products(
         id INTEGER PRIMARY KEY AUTOINCREMENT ,
         name TEXT NOT NULL UNIQUE,
-        price INTEGER CHECK (price>=0),
-        count INTEGER CHECK (count>=0),
+        price INTEGER CHECK (price>=0) NOT NULL,
+        count INTEGER CHECK (count>=0) NOT NULL,
         categoryid INTEGER,
         FOREIGN KEY (categoryid) REFERENCES categories(id))
         """)

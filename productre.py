@@ -50,6 +50,10 @@ def show():
         cursor.execute("SELECT * FROM products")
         rows = cursor.fetchall()
 
+        if not rows:
+            print("No products found")
+            return
+
         for row in rows:
             item = Product(
                 name=row[1],
@@ -58,7 +62,7 @@ def show():
                 categoryid=row[4],
                 id=row[0]
             )
-        print(item)
+            print(item)
 
     except sqlite3.Error as e:
         print("Database error:", e)
@@ -66,28 +70,6 @@ def show():
     finally:
         if con:
             con.close()
-def low():
-    con = None
-    try:
-        con = get_connection()
-        cursor = con.cursor()
-
-        cursor.execute("""
-        SELECT * FROM products
-        WHERE count < 3
-        """)
-        products = cursor.fetchall()
-
-        for product in products:
-            print(product)
-
-    except sqlite3.Error as e:
-        print("Database error:", e)
-
-    finally:
-        if con:
-            con.close()
-
 
 def searchid(id):
     con = None

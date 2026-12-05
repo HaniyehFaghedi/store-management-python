@@ -10,8 +10,7 @@ def get_int(message):
         try:
             return int(input(message))
         except ValueError:
-            print("Please enter a valid number!")
-
+            print("Please enter a valid number")
 
 def product_menu():
     while True:
@@ -102,7 +101,7 @@ CUSTOMER MANAGEMENT
             customer.searchid(id)
 
         elif choice == "4":
-            name = input("Customer id: ")
+            id = get_int("Customer ID: ")
             phone = input("New phone: ")
             customer.update(phone, id)
 

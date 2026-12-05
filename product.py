@@ -1,12 +1,11 @@
-from product import product
+
 class Product:
     def __init__(self, name, price, count, categoryid, id=None):
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Product name cannot be empty")
 
-        if not isinstance(price, (int, float)) or price < 0:
-            raise ValueError("Price must be a non-negative number")
-
+        if not isinstance(price, int) or price < 0:
+            raise ValueError("Invalid price")
         if not isinstance(count, int) or count < 0:
             raise ValueError("Count must be a non-negative integer")
 

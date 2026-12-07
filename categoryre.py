@@ -127,6 +127,11 @@ def delete(id):
 def update(name, id):
     con = None
     try:
+        if not isinstance(name, str) or not name.strip():
+            print("Category name cannot be empty")
+            return
+
+        name = name.strip()
         con = get_connection()
         cursor = con.cursor()
 

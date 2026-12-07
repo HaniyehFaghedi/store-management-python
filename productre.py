@@ -82,13 +82,21 @@ def searchid(id):
         WHERE id = ?
         """, (id,))
 
-        product = cursor.fetchone()
-
-        if product is not None:
-            print(product)
-        else:
-            print("not found")
-
+        rows = cursor.fetchall()
+        
+        if not rows:
+            print("No products found")
+            return
+        
+        for row in rows:
+            item = Product(
+                name=row[1],
+                price=row[2],
+                count=row[3],
+                categoryid=row[4],
+                id=row[0]
+                )
+            print(item)
     except sqlite3.Error as e:
         print("Database error:", e)
 
@@ -108,13 +116,21 @@ def searchname(name):
         WHERE name LIKE ?
         """, (f"%{name}%",))
 
-        products = cursor.fetchall()
-
-        if products:
-            for product in products:
-                print(product)
-        else:
-            print("not found")
+        rows = cursor.fetchall()
+        
+        if not rows:
+            print("No products found")
+            return
+        
+        for row in rows:
+            item = Product(
+                name=row[1],
+                price=row[2],
+                count=row[3],
+                categoryid=row[4],
+                id=row[0]
+                    )
+            print(item)
 
     except sqlite3.Error as e:
         print("Database error:", e)
@@ -222,9 +238,21 @@ def sort():
         SELECT * FROM products
         ORDER BY price ASC
         """)
-        product=cursor.fetchall()
-        for i in product:
-            print(i)
+        rows = cursor.fetchall()
+        
+        if not rows:
+            print("No products found")
+            return
+        
+        for row in rows:
+            item = Product(
+                name=row[1],
+                price=row[2],
+                count=row[3],
+                categoryid=row[4],
+                id=row[0]
+                    )
+            print(item)
     except sqlite3.Error as e:
         print(e)
     finally:
@@ -249,6 +277,40 @@ def showcategories():
         products = cursor.fetchall()
 
         for item in products:
+            print(item)
+
+    except sqlite3.Error as e:
+        print("Database error:", e)
+
+    finally:
+        if con:
+            con.close()
+def low(threshold=5):
+    con = None
+    try:
+        con = get_connection()
+        cursor = con.cursor()
+
+        cursor.execute("""
+        SELECT * FROM products
+        WHERE count <= ?
+        ORDER BY count ASC
+        """, (threshold,))
+
+        products = cursor.fetchall()
+
+        if not products:
+            print("No low stock products")
+            return
+
+        for row in products:
+            item = Product(
+                name=row[1],
+                price=row[2],
+                count=row[3],
+                categoryid=row[4],
+                id=row[0]
+            )
             print(item)
 
     except sqlite3.Error as e:

@@ -4,8 +4,8 @@ path=Path(__file__).parent/("store.db")
 def create_tables():
     con=sqlite3.connect(path)
     cursor=con.cursor()
-    cursor.execute("PRAGMA FOREIGN_keys=ON")
     try:
+        cursor.execute("PRAGMA FOREIGN_keys=ON")
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS categories(
             id INTEGER PRIMARY KEY AUTOINCREMENT ,

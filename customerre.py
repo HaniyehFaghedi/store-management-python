@@ -10,13 +10,12 @@ def get_connection():
 
 
 def add(name, phone):
-    item = Customer(name, phone)
+    
     con = None
     try:
+        item = Customer(name, phone)
         con = get_connection()
         cursor = con.cursor()
-
-    
         cursor.execute("""
         INSERT INTO customers(name, phone)
         VALUES(?, ?)
@@ -24,6 +23,8 @@ def add(name, phone):
 
         con.commit()
         print("success")
+    except ValueError as e:
+        print("Input error:", e)
 
     except sqlite3.IntegrityError as e:
         if con:
@@ -49,13 +50,17 @@ def show():
         cursor.execute("SELECT * FROM customers")
         customers = cursor.fetchall()
 
+        if not customers:
+            print("No customers found")
+            return
+
         for row in customers:
             item = Customer(
                 name=row[1],
                 phone=row[2],
                 id=row[0]
-        )
-        print(item)
+            )
+            print(item)
 
     except sqlite3.Error as e:
         print("Database error:", e)
@@ -63,34 +68,6 @@ def show():
     finally:
         if con:
             con.close()
-
-
-def searchid(id):
-    con = None
-    try:
-        con = get_connection()
-        cursor = con.cursor()
-
-        cursor.execute("""
-        SELECT * FROM customers
-        WHERE id = ?
-        """, (id,))
-
-        customer = cursor.fetchone()
-
-        if customer is not None:
-            print(customer)
-        else:
-            print("not found")
-
-    except sqlite3.Error as e:
-        print("Database error:", e)
-
-    finally:
-        if con:
-            con.close()
-
-
 def delete(id):
     con = None
     try:
@@ -124,9 +101,12 @@ def delete(id):
             con.close()
 
 
-def update(phone, name):
+def update(phone, id):
     con = None
     try:
+        if not isinstance(phone, str) or not phone.strip():
+            raise ValueError("Phone cannot be empty")
+
         con = get_connection()
         cursor = con.cursor()
 
@@ -134,7 +114,7 @@ def update(phone, name):
         UPDATE customers
         SET phone = ?
         WHERE id = ?
-        """, (phone, id))
+        """, (phone.strip(), id))
 
         con.commit()
 
@@ -142,6 +122,9 @@ def update(phone, name):
             print("success")
         else:
             print("not found")
+
+    except ValueError as e:
+        print("Input error:", e)
 
     except sqlite3.IntegrityError as e:
         if con:
@@ -151,6 +134,28 @@ def update(phone, name):
     except sqlite3.Error as e:
         if con:
             con.rollback()
+        print("Database error:", e)
+
+    finally:
+        if con:
+            con.close()
+def searchid(id):
+    con = None
+    try:
+        con = get_connection()
+        cursor = con.cursor()
+
+        cursor.execute(
+            "SELECT * FROM customers WHERE id = ?", (id,)
+        )
+        row = cursor.fetchone()
+
+        if row:
+            print(Customer(row[1], row[2], row[0]))
+        else:
+            print("Customer not found")
+
+    except sqlite3.Error as e:
         print("Database error:", e)
 
     finally:
